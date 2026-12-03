@@ -27,6 +27,8 @@ public class SecurityConfig {
                 // pa këtë, marrin 401 + Basic dhe shfaqet dritarja "Sign in"
                 .requestMatchers("/favicon.ico", "/.well-known/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/pages/quotes", "/quotes/**").permitAll()
+                // tema (cookie "theme"): edhe pa login, se lista e thënieve është publike
+                .requestMatchers(HttpMethod.GET, "/pages/theme").permitAll()
                 // 2. fshirja dhe /admin: vetëm ADMIN
                 .requestMatchers(HttpMethod.POST, "/pages/quotes/*/delete").hasRole("ADMIN") // web browser-it
                 .requestMatchers(HttpMethod.DELETE, "/quotes/**").hasRole("ADMIN") // postman

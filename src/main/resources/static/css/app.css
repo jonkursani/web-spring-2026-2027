@@ -117,11 +117,10 @@
     --shadow-3: 0 16px 40px rgba(41, 37, 31, 0.18), 0 2px 6px rgba(41, 37, 31, 0.08);
 }
 
-/* ---------- 3. Semantic tokens — DARK (off for now: light theme only) ----------
-   No prefers-color-scheme block, so the OS dark setting is ignored.
-   To enable later: add class="theme-dark" to <html>, or restore an
-   @media (prefers-color-scheme: dark) block with the values below. */
-/* Same dark values as a class — lets the style guide (or a future toggle) force dark mode. */
+/* ---------- 3. Semantic tokens — DARK ----------
+   On when the "theme" cookie is "dark" (GET /pages/theme?value=dark):
+   ThemeAdvice puts "theme" in the model, layout.html sets class="theme-dark" on <html>.
+   No prefers-color-scheme block, so the OS dark setting is ignored: the cookie decides. */
 .theme-dark {
     color-scheme: dark;
     --color-background: var(--neutral-950);

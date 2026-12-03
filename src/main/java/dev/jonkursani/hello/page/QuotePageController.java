@@ -48,8 +48,7 @@ public class QuotePageController {
     @GetMapping("/quotes")
     public String list(@RequestParam(required = false) String author,
                        Model model,
-                       HttpSession session,
-                       @CookieValue(defaultValue = "light", name = "theme") String theme) {
+                       HttpSession session) {
         List<QuoteResponse> quotes;
 
         if (author == null) {
@@ -68,7 +67,7 @@ public class QuotePageController {
         visits = visits + 1;
         session.setAttribute("visits", visits); // inspect element tab cookie
         model.addAttribute("visits", visits); // ne html
-        model.addAttribute("theme", theme);
+        // "theme" e shton ThemeAdvice për çdo faqe
 
         model.addAttribute("quotes", quotes);
         return "quotes"; // templates/quotes.html

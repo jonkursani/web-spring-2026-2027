@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sq"
       th:fragment="layout(title, content, active)"
+      th:class="${theme == 'dark'} ? 'theme-dark' : 'theme-light'"
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
