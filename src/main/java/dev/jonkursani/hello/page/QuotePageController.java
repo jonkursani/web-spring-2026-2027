@@ -19,6 +19,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.time.Duration;
 import java.util.HashSet;
@@ -149,6 +150,7 @@ public class QuotePageController {
     // GET /pages/theme?value=dark
     @GetMapping("/theme")
     public String theme(@RequestParam String value,
+                        @RequestHeader(name = HttpHeaders.REFERER, required = false) String referer,
                         HttpServletResponse response) {
         // vetëm dy vlera: ResponseCookie s'pranon ";" apo hapësirë (500)
         if (!value.equals("light") && !value.equals("dark")) {
@@ -161,6 +163,16 @@ public class QuotePageController {
                 .build();
         // 2. shkon te shfletuesi me Set-Cookie
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        // 3. kthehu te faqja ku ishe (toggle-i është te header-i i çdo faqeje),
+        //    por vetëm brenda aplikacionit: Referer-i vjen nga klienti
+        String base = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
+        if (referer != null && referer.startsWith(base + "/")) {
+            String path = referer.substring(base.length());
+            // "//evil.com" apo "/\evil.com": shfletuesi i lexon si faqe tjetër
+            if (!path.startsWith("//") && !path.startsWith("/\\")) {
+                return "redirect:" + path;
+            }
+        }
         return "redirect:/pages/quotes";
     }
 }

@@ -14,12 +14,8 @@
     <!-- sfida 2: Thymeleaf e lexon session-in direkt me ${session.…} -->
     <p th:if="${session.lastQuote}" th:text="|Thënia juaj e fundit: ${session.lastQuote}|"></p>
 
-    <!-- cookie-i "theme" (s14–s15), lexohet me @CookieValue te ThemeAdvice -->
-    <p>
-        <span th:text="|Theme: ${theme}|">Theme: light</span> ·
-        <a th:href="@{/pages/theme(value='light')}">e çelët</a> ·
-        <a th:href="@{/pages/theme(value='dark')}">e errët</a>
-    </p>
+    <!-- cookie-i "theme" (s14–s15), lexohet me @CookieValue te ThemeAdvice; ndërrohet te header-i -->
+    <p th:text="|Theme: ${theme}|">Theme: light</p>
 
     <!-- Flash attribute -->
     <div class="flash flash--success" role="status" th:if="${message}">
