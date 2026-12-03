@@ -7,8 +7,12 @@ import dev.jonkursani.hello.dto.QuoteResponse;
 import dev.jonkursani.hello.repository.AuthorRepository;
 import dev.jonkursani.hello.repository.TagRepository;
 import dev.jonkursani.hello.service.QuoteService;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +20,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.Duration;
 import java.util.HashSet;
 import java.util.List;
 
@@ -41,7 +46,10 @@ public class QuotePageController {
 
     // GET /pages/quotes?author=Uvejs
     @GetMapping("/quotes")
-    public String list(@RequestParam(required = false) String author, Model model) {
+    public String list(@RequestParam(required = false) String author,
+                       Model model,
+                       HttpSession session,
+                       @CookieValue(defaultValue = "light", name = "theme") String theme) {
         List<QuoteResponse> quotes;
 
         if (author == null) {
@@ -49,6 +57,18 @@ public class QuotePageController {
         } else {
             quotes = service.findByAuthor(author);
         }
+
+        // 1. lexo numrin nga session-i: null herën e parë
+        Integer visits = (Integer) session.getAttribute("visits");
+        if (visits == null) {
+            visits = 0;
+        }
+
+        // 2. rrite dhe ruaje prapë në session
+        visits = visits + 1;
+        session.setAttribute("visits", visits); // inspect element tab cookie
+        model.addAttribute("visits", visits); // ne html
+        model.addAttribute("theme", theme);
 
         model.addAttribute("quotes", quotes);
         return "quotes"; // templates/quotes.html
@@ -73,6 +93,7 @@ public class QuotePageController {
     public String create(@Valid @ModelAttribute("quote") QuoteRequest quote,
                          BindingResult result,
                          Authentication auth,
+                         HttpSession session,
                          RedirectAttributes flash) {
 
         // @Valid i tregon qe me aktivizu validimin
@@ -83,6 +104,8 @@ public class QuotePageController {
         }
 
         service.create(quote, auth.getName());
+
+        session.setAttribute("lastQuote", quote.text());
 
         flash.addFlashAttribute("message", "Thënia u shtua!");
 
@@ -121,6 +144,24 @@ public class QuotePageController {
     public String delete(@PathVariable Long id, RedirectAttributes flash) {
         service.delete(id);
         flash.addFlashAttribute("message", "Thënia u fshi!");
+        return "redirect:/pages/quotes";
+    }
+
+    // GET /pages/theme?value=dark
+    @GetMapping("/theme")
+    public String theme(@RequestParam String value,
+                        HttpServletResponse response) {
+        // vetëm dy vlera: ResponseCookie s'pranon ";" apo hapësirë (500)
+        if (!value.equals("light") && !value.equals("dark")) {
+            value = "light";
+        }
+        // 1. cookie-i: emri, vlera, sa jeton
+        ResponseCookie cookie = ResponseCookie.from("theme", value)
+                .path("/")
+                .maxAge(Duration.ofDays(30))
+                .build();
+        // 2. shkon te shfletuesi me Set-Cookie
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         return "redirect:/pages/quotes";
     }
 }

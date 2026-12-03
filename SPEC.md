@@ -165,7 +165,25 @@ Mesazhi: “Kjo thënie ekziston tashmë.”
 E thërret `quotes/list.html` me `fetch` ndërsa përdoruesi shkruan në fushën e kërkimit (live search).
 Klikimi mbi një rezultat hap `/app/quotes/{id}/edit` nëse ka të drejtë, përndryshe faqen e autorit.
 
-## 10. Arkitektura
+## 10. Session dhe cookie (F2)
+
+| Cookie | Kush e vendos | Sa jeton | HttpOnly | Çka mban |
+|---|---|---|---|---|
+| `JSESSIONID` | Tomcat | deri sa mbyllet shfletuesi | po | vetëm numrin e session-it |
+| `remember-me` | Spring Security | 7 ditë | po | emri, skadimi, nënshkrimi (pa fjalëkalim) |
+
+- **Session timeout:** 30 minuta pa kërkesa (`server.servlet.session.timeout=30m`).
+- **Në session:** vetëm përdoruesi i kyçur dhe rolet (Spring Security). Asnjë rol,
+  pronësi apo e drejtë nuk ruhet në cookie: cookie-n e ndryshon klienti.
+- **Login:** numri i session-it ndërrohet te login-i (session fixation, Spring e bën vetë).
+- **“Dil”:** `POST /logout` mbyll session-in, fshin `JSESSIONID` dhe `remember-me`,
+  ridrejton te `/login?logout` me mesazhin “Dolët nga llogaria”.
+- **“Më mbaj mend”:** checkbox `remember-me` te forma e login-it. Çelësi i nënshkrimit vjen
+  nga env var `APP_REMEMBER_KEY`, jo nga kodi. Pas restart-it të aplikacionit, përdoruesi
+  me “Më mbaj mend” mbetet i kyçur; pa të, kthehet te `/login`.
+- Ndryshimi i fjalëkalimit e bën të pavlefshëm cookie-n e vjetër `remember-me`.
+
+## 11. Arkitektura
 
 Që nga F1 (që të mos ristrukturohet në F2):
 - Shtresat `Controller → Service → Repository`. Controller-i nuk e thërret Repository-n direkt.
@@ -173,7 +191,7 @@ Që nga F1 (që të mos ristrukturohet në F2):
 - Service-i vendos `createdBy` dhe `createdAt` dhe kontrollon rregullat (fshirja e autorit, pronësia në F2).
 - Të gjitha faqet përdorin `layout.html` dhe `fragments.html` (header, menu, mesazhet).
 
-## 11. Docker, konfigurimi dhe publikimi
+## 12. Docker, konfigurimi dhe publikimi
 
 **F1:** `compose.yaml` me shërbimin `db` (PostgreSQL) dhe volume për të dhënat.
 Aplikacioni niset nga IDE-ja dhe lidhet me databazën në Docker.
@@ -182,12 +200,13 @@ Aplikacioni niset nga IDE-ja dhe lidhet me databazën në Docker.
 - `Dockerfile` për aplikacionin dhe shërbimi `app` në `compose.yaml`.
 - `docker compose up --build` e nis aplikacionin dhe databazën me një komandë.
 - Të gjitha fjalëkalimet vijnë nga environment variables:
-  `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_USER_PASSWORD`, `APP_ADMIN_PASSWORD`.
+  `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_USER_PASSWORD`, `APP_ADMIN_PASSWORD`,
+  `APP_REMEMBER_KEY`.
 - `.env` është në `.gitignore`. Në GitHub ruhet vetëm `.env.example` me vlera shembull.
 - Aplikacioni publikohet në një host falas (zgjidhet deri në fund të fazës 1,
   sepse hostet falas ndryshojnë kushtet). Linku shkruhet në README.
 
-## 12. Ndarja e punës
+## 13. Ndarja e punës
 
 **Faza 1 (22.11)**
 
@@ -213,7 +232,7 @@ Të gjithë: secili e rishikon PR-in e një tjetri para merge.
 listohen, ndryshohen dhe fshihen nga faqja; gabimet e validimit shfaqen pranë fushës;
 fshirja e autorit me thënie refuzohet me mesazh; të gjitha faqet kanë layout-in e përbashkët.
 
-## 13. Jashtë fushës
+## 14. Jashtë fushës
 
 - Nuk ka regjistrim të përdoruesve nga faqja (krijohen në nisje, shih `User`).
 - Nuk ka “like”, komente apo foto.

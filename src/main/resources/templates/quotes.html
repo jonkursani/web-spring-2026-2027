@@ -8,6 +8,19 @@
 </head>
 <body>
 <main class="site-main">
+    <!-- Java 9: numri vjen nga session-i, përmes model-it -->
+    <p th:text="|E keni hapur këtë faqe ${visits} herë|">E keni hapur këtë faqe 1 herë</p>
+
+    <!-- sfida 2: Thymeleaf e lexon session-in direkt me ${session.…} -->
+    <p th:if="${session.lastQuote}" th:text="|Thënia juaj e fundit: ${session.lastQuote}|"></p>
+
+    <!-- cookie-i "theme" (s14–s15), lexohet me @CookieValue -->
+    <p>
+        <span th:text="|Tema: ${theme}|">Tema: light</span> ·
+        <a th:href="@{/pages/theme(value='light')}">e çelët</a> ·
+        <a th:href="@{/pages/theme(value='dark')}">e errët</a>
+    </p>
+
     <!-- Flash attribute -->
     <div class="flash flash--success" role="status" th:if="${message}">
         <svg th:replace="~{fragments :: icon('check')}"></svg>
