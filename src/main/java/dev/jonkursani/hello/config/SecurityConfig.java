@@ -26,12 +26,12 @@ public class SecurityConfig {
                 // shfletuesi i kërkon vetë (favicon; DevTools: /.well-known/...);
                 // pa këtë, marrin 401 + Basic dhe shfaqet dritarja "Sign in"
                 .requestMatchers("/favicon.ico", "/.well-known/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/pages/quotes", "/quotes/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/pages/quotes", "/api/**").permitAll()
                 // tema (cookie "theme"): edhe pa login, se lista e thënieve është publike
                 .requestMatchers(HttpMethod.GET, "/pages/theme").permitAll()
                 // 2. fshirja dhe /admin: vetëm ADMIN
                 .requestMatchers(HttpMethod.POST, "/pages/quotes/*/delete").hasRole("ADMIN") // web browser-it
-                .requestMatchers(HttpMethod.DELETE, "/quotes/**").hasRole("ADMIN") // postman
+                .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN") // postman
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .anyRequest().authenticated());
 
@@ -55,7 +55,7 @@ public class SecurityConfig {
         // 3. Postman: Basic Auth
         http.httpBasic(Customizer.withDefaults());
         // 4. REST-i thirret nga Postman, jo nga forma
-        http.csrf(csrf -> csrf.ignoringRequestMatchers("/quotes/**"));
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"));
         return http.build();
     }
 

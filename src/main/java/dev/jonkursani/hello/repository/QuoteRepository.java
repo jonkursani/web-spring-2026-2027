@@ -31,4 +31,7 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     // JPQL => Jakarta Persistence Query Language
     @Query("select q from Quote q where length(q.text) <= :max order by q.id")
     List<Quote> findShort(@Param("max") int max);
+
+    // 10 më të rejat ku teksti OSE emri i autorit e përmban (pa dallim shkronjash)
+    List<Quote> findTop10ByTextContainingIgnoreCaseOrAuthorNameContainingIgnoreCaseOrderByIdDesc(String text, String authorName);
 }

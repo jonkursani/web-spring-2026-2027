@@ -93,8 +93,15 @@ public class QuoteService {
     }
 
     @Transactional(readOnly = true)
-    public List<QuoteResponse> search(String text) {
-        return toResponses(quotes.findByTextContainingIgnoreCase(text));
+    public List<QuoteResponse> search(String text, String authorName) {
+        List<QuoteResponse> response = new ArrayList<>();
+        // "" përputhet me çdo rresht: më pak se 2 shkronja => [] (SPEC §9, live search)
+        if (text.strip().length() < 2 && authorName.strip().length() < 2) {
+            return response;
+        }
+
+        var quotesFromDb = quotes.findTop10ByTextContainingIgnoreCaseOrAuthorNameContainingIgnoreCaseOrderByIdDesc(text, authorName);
+        return toResponses(quotesFromDb);
     }
 
     @Transactional(readOnly = true)
@@ -106,7 +113,7 @@ public class QuoteService {
     public QuoteResponse latest(String author) {
         return quotes.findFirstByAuthorNameIgnoreCaseOrderByIdDesc(author)
                 .map(QuoteResponse::from)
-                .orElseThrow(() -> new NotFoundException("Author not found"));
+                .orElseThrow(() -> new NotFoundException("Autori nuk u gjet"));
     }
 
     @Transactional(readOnly = true)
@@ -123,7 +130,7 @@ public class QuoteService {
     // per create dhe update: DTO -> entitet, ne nje vend
     private void apply(QuoteRequest request, Quote quote) {
         var author = authors.findById(request.authorId())
-                .orElseThrow(() -> new NotFoundException("Author not found"));
+                .orElseThrow(() -> new NotFoundException("Autori nuk u gjet"));
         quote.setText(request.text());
         quote.setYear(request.year());
         quote.setAuthor(author);
@@ -134,7 +141,7 @@ public class QuoteService {
 
     private Quote load(Long id) {
         return quotes.findById(id)
-                .orElseThrow(() -> new NotFoundException("Quote not found"));
+                .orElseThrow(() -> new NotFoundException("Thenia nuk u gjet"));
     }
 
     private List<QuoteResponse> toResponses(List<Quote> list) {
