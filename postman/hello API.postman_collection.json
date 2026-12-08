@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "hello API",
+    "description": "Testet e API-së së hello (java 10, M5).\n\nPara se ta nisni: krijoni environment-in `hello-local` me `baseUrl` = http://localhost:8080, `user` = arta, `password` (Secure). Environment-i s'eksportohet dhe s'shkon në repo.\n\nRun te collection-i i nis të gjitha, me radhë: POST-i i parë e ruan `newId` për kërkesat pas tij.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{user}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "authorId", "value": "1", "type": "string" },
+    { "key": "newId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "POST thënie e re → 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. statusi duhet të jetë 201",
+              "pm.test(\"201 Created\", () =>",
+              "  pm.response.to.have.status(201));",
+              "// 2. adresa e thënies së re",
+              "const location =",
+              "  pm.response.headers.get(\"Location\");",
+              "// 3. pjesa e fundit është id-ja",
+              "const id = location.split(\"/\").pop();",
+              "// 4. e ruajmë për kërkesën GET",
+              "pm.collectionVariables.set(\"newId\", id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Commit early, commit often.\",\n  \"authorId\": {{authorId}}\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/quotes"
+      }
+    },
+    {
+      "name": "GET thënia e re → 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "pm.test(\"është thënia që sapo u shtua\", () =>",
+              "  pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get(\"newId\")));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/quotes/{{newId}}"
+      }
+    },
+    {
+      "name": "GET id që s'ekziston → 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/quotes/999999"
+      }
+    },
+    {
+      "name": "POST {} → 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+              "pm.test(\"gabimet sipas fushës\", () => {",
+              "  const errors = pm.response.json().errors;",
+              "  pm.expect(errors).to.have.property(\"text\");",
+              "  pm.expect(errors).to.have.property(\"authorId\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/quotes"
+      }
+    },
+    {
+      "name": "POST pa login → 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"401 Unauthorized\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Pa login s'hyn askush.\",\n  \"authorId\": {{authorId}}\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/quotes"
+      }
+    },
+    {
+      "name": "DELETE si USER → 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// fshirja është vetëm për ADMIN; user-i i environment-it është arta (USER)",
+              "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/quotes/{{newId}}"
+      }
+    },
+    {
+      "name": "GET kërkimi pa ?q= → 200 []",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "pm.test(\"lista bosh\", () => pm.expect(pm.response.json()).to.eql([]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/quotes/search"
+      }
+    },
+    {
+      "name": "GET moti → 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON-i ynë, me katër fusha\", () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.city).to.eql(\"Prishtina\");",
+              "  pm.expect(body).to.have.all.keys(\"city\", \"temperature\", \"wind\", \"time\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/weather"
+      }
+    },
+    {
+      "name": "GET moti ?city=Prizren → 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "pm.test(\"qyteti Prizren\", () => pm.expect(pm.response.json().city).to.eql(\"Prizren\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/weather?city=Prizren",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "weather"],
+          "query": [{ "key": "city", "value": "Prizren" }]
+        }
+      }
+    },
+    {
+      "name": "GET moti ?city=Gjilan → 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/weather?city=Gjilan",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "weather"],
+          "query": [{ "key": "city", "value": "Gjilan" }]
+        }
+      }
+    }
+  ]
+}

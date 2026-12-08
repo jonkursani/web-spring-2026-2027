@@ -66,8 +66,9 @@ public class QuoteController {
     }
 
     // GET /api/quotes/search?q=dija => maks. 10, teksti OSE emri i autorit; pa rezultate => []
+    // pa ?q= (ose ?q= bosh nga fusha e kërkimit) => 200 [], jo 400
     @GetMapping("/search")
-    public ResponseEntity<List<QuoteResponse>> search(@RequestParam String q) {
+    public ResponseEntity<List<QuoteResponse>> search(@RequestParam(defaultValue = "") String q) {
         return ResponseEntity.ok(service.search(q, q));
     }
 
