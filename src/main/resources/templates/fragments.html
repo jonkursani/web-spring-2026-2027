@@ -22,6 +22,8 @@
                 <!-- vetëm ADMIN e sheh linkun; faqen e mbron rregulli /admin/** -->
                 <a th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')"
                    th:attr="aria-current=${active == 'admin-users'} ? 'page' : null">Përdoruesit</a>
+                <a th:href="@{/pages/search}"
+                   th:attr="aria-current=${active == 'search'} ? 'page' : null">Kërko</a>
             </nav>
             <!-- tema: linku e kthen në vlerën tjetër; "theme" vjen nga ThemeAdvice -->
             <a class="btn btn--ghost btn--sm"

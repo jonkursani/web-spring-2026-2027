@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- templates/search.html -->
+<html lang="sq"
+      th:replace="~{layout :: layout(~{::title}, ~{::main}, 'search')}"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Kërko</title>
+</head>
+<body>
+<main class="site-main">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Kërko thënie</h1>
+            <p class="page-sub">Rezultatet ndërrojnë ndërsa shkruani, pa rifreskim.</p>
+        </div>
+    </div>
+
+    <div class="filter-bar filter-bar--single" role="search">
+        <div class="field">
+            <label class="field__label" for="q">Teksti ose autori</label>
+            <div class="search">
+                <span class="search__icon"><svg th:replace="~{fragments :: icon('search')}"></svg></span>
+                <!-- 1. adresat vijnë nga @{}: API-ja, faqja e thënies, faqja e autorit -->
+                <input class="input" id="q" type="search" placeholder="p.sh. dija, bacon"
+                       autocomplete="off"
+                       th:data-api="@{/api/quotes}"
+                       th:data-quote-page="@{/pages/quotes}"
+                       th:data-author-page="@{/pages/authors}">
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. këtu shkruan JavaScript-i -->
+    <p id="message" class="search-page__status" role="status"></p>
+    <ul id="results" class="result-list"></ul>
+
+    <!-- 3. script-i brenda main -->
+    <script th:src="@{/js/search.js}"></script>
+</main>
+</body>
+</html>
