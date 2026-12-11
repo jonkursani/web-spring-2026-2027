@@ -79,9 +79,49 @@ function show(quotes) {
         button.textContent = "Fshije";
         button.addEventListener("click", () => remove(quote.id, li));
 
+        // 6. "Shpjego" dhe shpjegimi shkojnë poshtë thënies, te body
+        addExplain(body, quote.id);
+
         li.append(body, button);
         list.append(li);
     }
+}
+
+// butoni "Shpjego" pas çdo thënieje
+function addExplain(li, id) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn--ghost btn--sm";
+    button.textContent = "Shpjego";
+    button.addEventListener("click", () => explain(id, li, button));
+    li.append(button);
+}
+
+// GET /api/quotes/1/explain
+async function explain(id, li, button) {
+    // 1. modeli do kohë: tregoje, dhe mos lejo klik të dytë
+    button.disabled = true;
+    button.textContent = "Duke menduar…";
+
+    // 2. te endpoint-i ynë, jo te Groq: çelësi s'del në shfletues
+    const response = await fetch(api + "/" + id + "/explain", {
+        headers: {
+            "X-Requested-With": "XMLHttpRequest"
+        }
+    });
+    button.remove();
+
+    // 3. 401, 500: mesazh, faqja mbetet
+    if (!response.ok) {
+        message.textContent = "S'u shpjegua: " + response.status;
+        return;
+    }
+
+    // 4. shpjegimi poshtë thënies, si tekst
+    const data = await response.json();
+    const p = document.createElement("p");
+    p.textContent = data.explanation;
+    li.append(p);
 }
 
 // DELETE /api/quotes/3

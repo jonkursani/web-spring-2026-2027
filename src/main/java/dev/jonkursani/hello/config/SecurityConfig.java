@@ -26,6 +26,8 @@ public class SecurityConfig {
                 // shfletuesi i kërkon vetë (favicon; DevTools: /.well-known/...);
                 // pa këtë, marrin 401 + Basic dhe shfaqet dritarja "Sign in"
                 .requestMatchers("/favicon.ico", "/.well-known/**").permitAll()
+                // AI: çdo thirrje e harxhon kufirin e çelësit; para GET "/api/**" permitAll
+                .requestMatchers("/api/ask", "/api/quotes/*/explain", "/api/quotes/*/translate").authenticated()
                 .requestMatchers(HttpMethod.GET, "/pages/quotes", "/api/**").permitAll()
                 // tema (cookie "theme"): edhe pa login, se lista e thënieve është publike
                 .requestMatchers(HttpMethod.GET, "/pages/theme").permitAll()
