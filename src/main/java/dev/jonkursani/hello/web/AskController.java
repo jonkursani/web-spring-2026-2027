@@ -1,5 +1,6 @@
 package dev.jonkursani.hello.web;
 
+import jakarta.validation.constraints.Size;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,8 +17,9 @@ public class AskController {
     }
 
     // GET /api/ask?q=What is REST?
+    // mbi 300 shkronja: 400, para se të thirret modeli
     @GetMapping("/api/ask")
-    public String ask(@RequestParam String q) {
+    public String ask(@RequestParam @Size(max = 300) String q) {
         // sfida 2: ora para thirrjes
         long start = System.currentTimeMillis();
 

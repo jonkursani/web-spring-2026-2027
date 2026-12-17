@@ -1,6 +1,7 @@
 package dev.jonkursani.hello.web;
 
 import dev.jonkursani.hello.dto.ExplainResponse;
+import dev.jonkursani.hello.dto.TagIdeasResponse;
 import dev.jonkursani.hello.dto.TranslateResponse;
 import dev.jonkursani.hello.service.QuoteAiService;
 import lombok.RequiredArgsConstructor;
@@ -23,5 +24,10 @@ public class QuoteAiController {
     @GetMapping("/api/quotes/{id}/translate")
     public TranslateResponse translate(@PathVariable Long id) {
         return ai.translate(id);
+    }
+
+    @GetMapping("/api/quotes/{id}/tag-ideas")
+    public TagIdeasResponse tagIdeas(@PathVariable Long id) {
+        return ai.tagIdeas(id);
     }
 }
