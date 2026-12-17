@@ -34,4 +34,6 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
 
     // 10 më të rejat ku teksti OSE emri i autorit e përmban (pa dallim shkronjash)
     List<Quote> findTop10ByTextContainingIgnoreCaseOrAuthorNameContainingIgnoreCaseOrderByIdDesc(String text, String authorName);
+
+    List<Quote> findByCreatedBy(String username);
 }
