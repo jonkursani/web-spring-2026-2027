@@ -12,19 +12,28 @@
     </div>
 
     <div class="table-wrap">
-        <table class="table">
+        <!-- 1. adresa e API-së, nga @{} -->
+        <table class="table" id="authors" th:data-api="@{/api/authors}">
             <thead>
-            <tr><th>Autori</th><th class="num">Thënie</th></tr>
+            <tr><th>Autori</th><th class="num">Thënie</th><th></th></tr>
             </thead>
             <tbody>
             <!-- nje rresht per autor; quotes vjen me left join fetch, pa select te dyte -->
             <tr th:each="a : ${authors}">
-                <td><a th:href="@{/pages/authors/{id}(id=${a.id})}" th:text="${a.name}">Autori</a></td>
+                <td><a th:href="@{/pages/authors/{id}(id=${a.id})}" th:text="${a.name}">Autori</a>
+                    <!-- 2. këtu i vendos authors.js thëniet -->
+                    <ul class="quotes"></ul></td>
                 <td class="num" data-label="Thënie" th:text="${a.quotes.size()}">0</td>
+                <!-- 3. id-ja e autorit, te data-id -->
+                <td><button type="button" class="btn btn--ghost btn--sm"
+                            th:data-id="${a.id}">Thëniet</button></td>
             </tr>
             </tbody>
         </table>
     </div>
+
+    <!-- 4. script-i brenda main -->
+    <script th:src="@{/js/authors.js}"></script>
 </main>
 </body>
 </html>

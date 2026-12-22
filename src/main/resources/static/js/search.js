@@ -72,6 +72,8 @@ function show(quotes) {
         const body = document.createElement("div");
         body.append(link, meta);
 
+        addEdit(body, quote)
+
         // 5. butoni, me id-në e thënies
         const button = document.createElement("button");
         button.type = "button";

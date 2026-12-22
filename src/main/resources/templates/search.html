@@ -34,8 +34,39 @@
     <p id="message" class="search-page__status" role="status"></p>
     <ul id="results" class="result-list"></ul>
 
+
+    <form id="new-quote" class="form panel" th:data-api="@{/api/quotes}">
+        <div class="field">
+            <label class="field__label" for="text">Teksti</label>
+            <textarea class="textarea" id="text" name="text"></textarea>
+            <span class="counter" id="counter">0 / 300</span>
+            <span class="field__error" data-field="text"></span>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="authorId">Autori</label>
+            <select class="input" id="authorId" name="authorId">
+                <option value="">-- zgjidhni --</option>
+                <option th:each="a : ${authors}"
+                        th:value="${a.id}"
+                        th:text="${a.name}">
+                    Autori
+                </option>
+            </select>
+            <span class="field__error" data-field="authorId"></span>
+        </div>
+
+        <div>
+            <button class="btn btn--primary">Shto</button>
+            <button type="button" class="btn btn--ghost" id="cancel">Anulo</button>
+        </div>
+    </form>
+
+    <p id="form-message" role="status"></p>
+
     <!-- 3. script-i brenda main -->
     <script th:src="@{/js/search.js}"></script>
+    <script th:src="@{/js/create.js}"></script>
 </main>
 </body>
 </html>

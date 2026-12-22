@@ -92,6 +92,17 @@ public class QuoteService {
         return toResponses(quotes.findByAuthorNameIgnoreCase(author));
     }
 
+    // GET /api/authors/1/quotes
+    @Transactional(readOnly = true)
+    public List<QuoteResponse> findByAuthorId(Long authorId) {
+        // 1. autori s'ekziston: 404, jo listë bosh
+        if (!authors.existsById(authorId)) {
+            throw new NotFoundException("Autori nuk u gjet");
+        }
+        // 2. thëniet e tij, më e reja e para, si DTO
+        return toResponses(quotes.findByAuthorIdOrderByIdDesc(authorId));
+    }
+
     @Transactional(readOnly = true)
     public List<QuoteResponse> search(String text, String authorName) {
         List<QuoteResponse> response = new ArrayList<>();

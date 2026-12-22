@@ -36,4 +36,7 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
     List<Quote> findTop10ByTextContainingIgnoreCaseOrAuthorNameContainingIgnoreCaseOrderByIdDesc(String text, String authorName);
 
     List<Quote> findByCreatedBy(String username);
+
+    // thëniet e një autori, më e reja e para
+    List<Quote> findByAuthorIdOrderByIdDesc(Long authorId);
 }
