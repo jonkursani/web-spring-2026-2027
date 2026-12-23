@@ -10,6 +10,7 @@ import dev.jonkursani.hello.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -138,6 +139,20 @@ public class QuoteService {
                 .map(QuoteResponse::from);
     }
 
+    @Transactional(readOnly = true)
+    public Page<QuoteResponse> filter(String text, Long authorId,
+                                      String sort, int page, int size) {
+        // 1. numrat nga URL-ja, brenda kufijve
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.clamp(size, 1, 50);
+        // 2. cila faqe, sa rreshta, si renditen
+        Pageable pageable = PageRequest.of(safePage, safeSize, sortFor(sort));
+        // 3. databaza filtron, rendit dhe pret faqen
+        Page<Quote> result = quotes.findFiltered(text.strip(), authorId, pageable);
+        // 4. entitetet -> DTO; numrat e faqes mbeten
+        return result.map(QuoteResponse::from);
+    }
+
     // per create dhe update: DTO -> entitet, ne nje vend
     private void apply(QuoteRequest request, Quote quote) {
         var author = authors.findById(request.authorId())
@@ -161,5 +176,20 @@ public class QuoteService {
             result.add(QuoteResponse.from(quote));
         }
         return result;
+    }
+
+    private Sort sortFor(String sort) {
+        // e reja e para; ndan edhe barazimet
+        Sort newest = Sort.by("id").descending();
+        return switch (sort) {
+            // ?sort=author: autori, pastaj e reja
+            case "author" -> Sort.by("author.name").and(newest);
+            // ?sort=text
+            case "text" -> Sort.by("text").and(newest);
+            // ?sort=oldest
+            case "oldest" -> Sort.by("id").ascending();
+            // çdo tekst tjetër
+            default -> newest;
+        };
     }
 }

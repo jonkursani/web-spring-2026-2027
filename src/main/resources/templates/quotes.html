@@ -27,8 +27,8 @@
         <div>
             <h1 class="page-title">Thëniet</h1>
             <p class="page-sub">
-                <span th:text="${quotes.size()} + ' thënie'">0 thënie</span>
-                <span th:if="${param.author}" th:text="' nga ' + ${param.author}"></span>
+                <!-- të gjitha, jo vetëm këto 5 -->
+                <span th:text="${quotes.totalElements} + ' thënie'">0 thënie</span>
             </p>
         </div>
         <a class="btn btn--primary" th:href="@{/pages/quotes/new}">
@@ -36,16 +36,41 @@
         </a>
     </div>
 
-    <!-- Filtri: GET /pages/quotes?author=... -->
-    <form class="filter-bar filter-bar--single" role="search" method="get" th:action="@{/pages/quotes}">
+    <!-- GET: filtrat shkojnë në URL -->
+    <form class="filter-bar filter-bar--three" role="search" method="get" th:action="@{/pages/quotes}">
         <div class="field">
-            <label class="field__label" for="author">Autori</label>
-            <div class="search">
-                <span class="search__icon"><svg th:replace="~{fragments :: icon('search')}"></svg></span>
-                <input class="input" id="author" name="author" placeholder="p.sh. Uvejs"
-                       th:value="${param.author}" autocomplete="off">
-            </div>
+            <label class="field__label" for="text">Teksti</label>
+            <input class="input" id="text" name="text" th:value="${text}">
         </div>
+
+        <div class="field">
+            <label class="field__label" for="authorId">Autori</label>
+            <select class="select" id="authorId" name="authorId">
+                <!-- vlera bosh: null te controller-i -->
+                <option value="">Të gjithë</option>
+                <option th:each="a : ${authors}"
+                        th:value="${a.id}"
+                        th:text="${a.name}"
+                        th:selected="${a.id == authorId}">Autori</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label class="field__label" for="sort">Renditja</label>
+            <select class="select" id="sort" name="sort">
+                <!-- vlerat: emrat te sortFor -->
+                <option value="newest"
+                        th:selected="${sort == 'newest'}">Më të rejat</option>
+                <option value="author"
+                        th:selected="${sort == 'author'}">Autori A–Z</option>
+                <option value="text"
+                        th:selected="${sort == 'text'}">Teksti A–Z</option>
+                <!-- sfida e Lab 1 -->
+                <option value="oldest"
+                        th:selected="${sort == 'oldest'}">Më të vjetrat</option>
+            </select>
+        </div>
+
         <div class="filter-bar__actions">
             <button class="btn btn--primary" type="submit">Kërko</button>
             <a class="btn btn--secondary" th:href="@{/pages/quotes}">Pastro</a>
@@ -55,18 +80,9 @@
     <!-- Gjendja bosh -->
     <div class="empty-state" th:if="${quotes.isEmpty()}">
         <div class="empty-state__mark" aria-hidden="true">“</div>
-        <th:block th:if="${param.author}">
-            <h2>Asnjë rezultat</h2>
-            <p th:text="'Asnjë thënie nga autori “' + ${param.author} + '”.'">Asnjë thënie.</p>
-            <a class="btn btn--secondary" th:href="@{/pages/quotes}">Pastro filtrin</a>
-        </th:block>
-        <th:block th:unless="${param.author}">
-            <h2>Ende asnjë thënie.</h2>
-            <p>Ruani thënien e parë që ju ndali gjatë leximit.</p>
-            <a class="btn btn--primary" th:href="@{/pages/quotes/new}">
-                <svg th:replace="~{fragments :: icon('plus')}"></svg>Shto thënie
-            </a>
-        </th:block>
+        <h2>Asnjë rezultat</h2>
+        <p>Asnjë thënie për këta filtra, ose kjo faqe s'ekziston.</p>
+        <a class="btn btn--secondary" th:href="@{/pages/quotes}">Pastro filtrat</a>
     </div>
 
     <div class="table-wrap" th:unless="${quotes.isEmpty()}">
@@ -119,6 +135,27 @@
             </tbody>
         </table>
     </div>
+
+    <nav class="pagination" aria-label="Faqet" th:unless="${quotes.isEmpty()}">
+        <!-- 1. number nis nga 0, njerëzit nga 1 -->
+        <span class="pagination__count" th:text="|Faqja ${quotes.number + 1} nga ${quotes.totalPages}|">Faqja 1 nga 3</span>
+        <div class="pagination__list">
+            <!-- 2. vetëm nëse ka faqe para -->
+            <a class="page-link" th:if="${quotes.hasPrevious()}"
+               th:href="@{/pages/quotes(text=${text}, authorId=${authorId},
+               sort=${sort}, page=${quotes.number - 1})}">← Para</a>
+
+            <!-- 3. vetëm nëse ka faqe tjetër -->
+            <a class="page-link" th:if="${quotes.hasNext()}"
+               th:href="@{/pages/quotes(text=${text}, authorId=${authorId},
+               sort=${sort}, page=${quotes.number + 1})}">Tjetra →</a>
+
+            <!-- sfida: numërimi nis nga 0, ndaj e fundit është totalPages - 1 -->
+            <a class="page-link" th:if="${quotes.hasNext()}"
+               th:href="@{/pages/quotes(text=${text}, authorId=${authorId},
+               sort=${sort}, page=${quotes.totalPages - 1})}">E fundit</a>
+        </div>
+    </nav>
 </main>
 </body>
 </html>

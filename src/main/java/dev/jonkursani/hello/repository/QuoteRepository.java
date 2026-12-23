@@ -1,6 +1,8 @@
 package dev.jonkursani.hello.repository;
 
 import dev.jonkursani.hello.domain.Quote;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -39,4 +41,15 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
 
     // thëniet e një autori, më e reja e para
     List<Quote> findByAuthorIdOrderByIdDesc(Long authorId);
+
+    @Query("""
+    select q from Quote q
+    where lower(q.text) like lower(concat('%', :text, '%'))
+    and (:authorId is null or q.author.id = :authorId)
+    """)
+    Page<Quote> findFiltered(
+            @Param("text") String text,
+            @Param("authorId") Long authorId,
+            // faqja, renditja: e fundit
+            Pageable pageable);
 }

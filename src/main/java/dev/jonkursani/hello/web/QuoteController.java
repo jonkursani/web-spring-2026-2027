@@ -6,6 +6,7 @@ import dev.jonkursani.hello.service.QuoteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -31,6 +32,20 @@ public class QuoteController {
     @GetMapping("/{id}")
     public QuoteResponse one(@PathVariable Long id) {
         return service.findById(id);
+    }
+
+    // GET /api/quotes/filter?text=java&sort=text
+    @GetMapping("/filter")
+    public PagedModel<QuoteResponse> filter(
+            @RequestParam(defaultValue = "") String text,
+            @RequestParam(required = false) Long authorId,
+            @RequestParam(defaultValue = "newest") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
+        // 1. faqja nga service-i
+        Page<QuoteResponse> result = service.filter(text, authorId, sort, page, size);
+        // 2. JSON: content + page
+        return new PagedModel<>(result);
     }
 
     // POST /api/quotes {"text":"...","authorId":1,"tagIds":[2,3],"year":1597}

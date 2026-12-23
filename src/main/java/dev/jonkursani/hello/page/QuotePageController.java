@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
@@ -45,18 +46,20 @@ public class QuotePageController {
         return tagRepository.findAll();
     }
 
-    // GET /pages/quotes?author=Uvejs
     @GetMapping("/quotes")
-    public String list(@RequestParam(required = false) String author,
+    public String list(@RequestParam(defaultValue = "") String text,
+                       @RequestParam(required = false) Long authorId,
+                       @RequestParam(defaultValue = "newest") String sort,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model,
                        HttpSession session) {
-        List<QuoteResponse> quotes;
+        // 1. e njëjta metodë si API-ja, 5 për faqe
+        Page<QuoteResponse> quotes = service.filter(text, authorId, sort, page, 5);
 
-        if (author == null) {
-            quotes = service.findAll();
-        } else {
-            quotes = service.findByAuthor(author);
-        }
+        // 2. filtrat prapë te faqja: për formën dhe për linqet
+        model.addAttribute("text", text);
+        model.addAttribute("authorId", authorId);
+        model.addAttribute("sort", sort);
 
         // 1. lexo numrin nga session-i: null herën e parë
         Integer visits = (Integer) session.getAttribute("visits");
